@@ -458,3 +458,93 @@ p { margin: 0; text-wrap: pretty; }
   @view-transition { navigation: none; }
   .werk-rahmen, .kopf { transition: none; }
 }
+
+/* ---------- Einladungsseite ---------- */
+/* Kopfleiste dunkel wie die Karte darunter */
+.seite-vernissage .kopf { background: var(--dunkel); color: var(--dunkel-text); }
+.seite-vernissage .kopf.fest { border-bottom-color: rgba(243, 241, 236, 0.14); }
+.ev-kopf { padding-top: clamp(1.5rem, 5vw, 3.5rem); }
+.karte h1 { font-size: clamp(3.25rem, 11vw, 6.5rem); letter-spacing: -0.035em; font-style: italic; }
+.ev-wer { margin-top: -0.35rem; color: var(--dunkel-muted); }
+.ev-infos { padding-block: var(--abstand); }
+.ev-infos-grid { display: grid; gap: clamp(3.5rem, 9vw, 4rem); max-width: 1040px; }
+.ev-info { display: grid; justify-items: center; align-content: start; gap: 0.4rem; text-align: center; }
+.ev-info .kicker { margin-bottom: 0.4rem; }
+.ev-gross { font-size: clamp(1.625rem, 3.6vw, 2.25rem); line-height: 1.2; text-wrap: balance; }
+.ev-info .cta { justify-content: center; margin-top: 1.1rem; }
+.ev-klein { max-width: 40ch; font-size: 1rem; color: var(--muted); }
+.ev-info .ev-klein { margin-top: 0.5rem; }
+.ev-hinweis { max-width: 34rem; margin-inline: auto; text-align: center; font-size: clamp(1.1875rem, 1.9vw, 1.375rem); }
+@media (min-width: 900px) { .ev-infos-grid { grid-template-columns: 1fr 1fr; } }
+
+/* Zusage */
+.ev-zusage { padding-block: var(--abstand); border-top: 1px solid var(--linie); }
+.zusage { display: grid; gap: 1.6rem; max-width: 32rem; margin-inline: auto; }
+.feld { display: grid; gap: 0.45rem; }
+.feld > span, .wahl legend { font-size: 1rem; color: var(--muted); }
+.feld input, .feld textarea {
+  width: 100%;
+  min-height: 52px;
+  padding: 0.7rem 0.95rem;
+  font: inherit;
+  font-size: 1.1875rem;
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 12px;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.feld textarea { min-height: 6.5rem; resize: vertical; }
+.feld input:focus, .feld textarea:focus { outline: none; border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+.wahl { min-width: 0; margin: 0; padding: 0; border: 0; }
+.wahl legend { padding: 0; margin-bottom: 0.55rem; }
+.optionen { display: grid; gap: 10px; }
+.optionen-vier { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (min-width: 480px) { .optionen-zwei { grid-template-columns: 1fr 1fr; } }
+.optionen label { position: relative; display: block; }
+.optionen input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.optionen span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 0.6rem;
+  text-align: center;
+  line-height: 1.15;
+  background: #fff;
+  border: 1px solid var(--linie);
+  border-radius: 999px;
+  transition: background-color 160ms var(--ease), color 160ms var(--ease), border-color 160ms var(--ease);
+}
+.optionen input:hover + span { border-color: var(--text); }
+.optionen input:checked + span { background: var(--text); color: var(--bg); border-color: var(--text); }
+.optionen input:focus-visible + span { outline: 2px solid var(--text); outline-offset: 3px; }
+.falle { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.zusage .btn { width: 100%; }
+.zusage .btn:disabled { opacity: 0.55; }
+.zusage-status:empty { display: none; }
+.zusage .ev-klein { text-align: center; justify-self: center; }
+.zusage-danke { display: grid; justify-items: center; gap: 1.2rem; max-width: 32rem; margin-inline: auto; text-align: center; }
+.zusage-danke:focus { outline: none; }
+.danke-text { font-size: clamp(1.625rem, 4vw, 2.25rem); line-height: 1.25; font-style: italic; text-wrap: balance; }
+
+/* Bilder auf der Einladung */
+.ev-werke .zitat { max-width: 30ch; }
+.ev-alle { justify-content: center; margin-top: clamp(2.5rem, 6vw, 4rem); }
+
+/* Gästeliste für Seval */
+.gaeste { padding-block: clamp(2rem, 6vw, 4rem) var(--abstand); hyphens: manual; }
+.gaeste .wrap { max-width: 760px; display: grid; gap: 1rem; }
+.gaeste h1 { font-size: clamp(2.75rem, 7vw, 4rem); }
+.gaeste h2 { margin-top: 2rem; font-size: 1.375rem; font-weight: 500; letter-spacing: -0.01em; }
+.gaeste-schluessel { display: grid; gap: 1rem; max-width: 26rem; margin-top: 1rem; }
+.gaeste-zahlen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; margin: 1rem 0 0.5rem; background: var(--linie); border: 1px solid var(--linie); }
+.gaeste-zahlen div { padding: 1rem 0.5rem; text-align: center; background: var(--bg); }
+.gaeste-zahlen dt { font-size: 0.9375rem; line-height: 1.25; color: var(--muted); }
+.gaeste-zahlen dd { margin: 0.2rem 0 0; font-size: clamp(2rem, 6vw, 2.75rem); line-height: 1; font-variant-numeric: tabular-nums lining-nums; }
+.gaeste-liste { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--linie); }
+.gaeste-liste li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.15rem 1rem; padding: 0.8rem 0; border-bottom: 1px solid var(--linie); }
+.g-mehr { font-variant-numeric: tabular-nums lining-nums; }
+.g-text, .g-zeit { grid-column: 1 / -1; font-size: 1rem; color: var(--muted); }
+.g-leer { color: var(--muted); }

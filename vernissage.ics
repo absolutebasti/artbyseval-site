@@ -1,0 +1,24 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//artbyseval//Vernissage//DE
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:vernissage-2027@artbyseval.torchtechnology.de
+DTSTAMP:20261209T140900Z
+DTSTART:20270213T100000Z
+DTEND:20270213T150000Z
+SUMMARY:Vernissage: Seval
+LOCATION:Mallorca (genauer Ort folgt)
+DESCRIPTION:Die Bilder im Original sehen\, mit Seval ins Gespräch komm
+ en und gemeinsam anstoßen. Die Werke sind vor Ort auch zu kaufen. Du b
+ ist herzlich eingeladen.\n\nAlle Infos und Zusage: https://artbyseval.
+ torchtechnology.de/vernissage/
+URL:https://artbyseval.torchtechnology.de/vernissage/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Morgen: Vernissage Seval
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

@@ -72,6 +72,141 @@
     html.classList.add("anim");
   }
 
+  // ---------- Einladung: Zusage senden, später ändern ----------
+  const zusage = $("[data-zusage]");
+  if (zusage) {
+    const SPEICHER = "seval-zusage";
+    const f = zusage.elements;
+    const danke = $("[data-danke]");
+    const status = $(".zusage-status", zusage);
+    const begleitung = $("[data-begleitung]", zusage);
+    const knopf = $('button[type="submit"]', zusage);
+    const lies = () => { try { return JSON.parse(localStorage.getItem(SPEICHER)); } catch (_) { return null; } };
+    const merke = (a) => { try { localStorage.setItem(SPEICHER, JSON.stringify(a)); } catch (_) { /* privater Modus */ } };
+    const kommt = () => f.kommt.value;
+    const pruefe = () => { begleitung.hidden = kommt() !== "ja"; };
+    const zeigeDanke = (a) => {
+      const wen = ["auf dich", "auf euch zwei", "auf euch drei", "auf euch vier"][a.begleitung] || "auf dich";
+      $("[data-danke-text]").textContent = a.kommt
+        ? `Danke, ${a.name}! Seval freut sich ${wen}.`
+        : `Danke, ${a.name}, dass du Bescheid gibst. Schade, dass du nicht kommen kannst.`;
+      zusage.hidden = true;
+      danke.hidden = false;
+    };
+    const fuelle = (a) => {
+      f.name.value = a.name || "";
+      f.kommt.value = a.kommt ? "ja" : "nein";
+      f.begleitung.value = String(a.begleitung || 0);
+      f.nachricht.value = a.nachricht || "";
+    };
+    const alt = lies();
+    if (alt && alt.id) { fuelle(alt); zeigeDanke(alt); }
+    else {
+      // Persönlicher Link: …/vernissage/?name=Anna füllt den Namen vor.
+      const n = new URLSearchParams(location.search).get("name");
+      if (n) f.name.value = n.slice(0, 80);
+    }
+    pruefe();
+    zusage.addEventListener("change", pruefe);
+    $("[data-aendern]").addEventListener("click", () => { danke.hidden = true; zusage.hidden = false; f.name.focus(); });
+    zusage.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const name = f.name.value.trim().replace(/\s+/g, " ");
+      if (!name) { status.textContent = "Bitte trag deinen Namen ein."; f.name.focus(); return; }
+      if (!kommt()) { status.textContent = "Bitte wähle, ob du kommst."; return; }
+      const ja = kommt() === "ja";
+      const a = { name, kommt: ja, begleitung: ja ? Number(f.begleitung.value) || 0 : 0, nachricht: f.nachricht.value.trim() };
+      const vorher = lies();
+      const paket = { ...a, website: f.website.value, ...(vorher && vorher.id ? { id: vorher.id, token: vorher.token } : {}) };
+      knopf.disabled = true;
+      status.textContent = "Wird gesendet …";
+      try {
+        const r = await fetch(zusage.dataset.api, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(paket) });
+        if (!r.ok) throw new Error(String(r.status));
+        const { id, token } = await r.json();
+        merke({ ...a, id, token });
+        status.textContent = "";
+        zeigeDanke(a);
+        danke.focus();
+      } catch (_) {
+        status.textContent = "Das hat leider nicht geklappt. Bitte versuch es gleich noch einmal oder gib Seval direkt Bescheid.";
+      } finally {
+        knopf.disabled = false;
+      }
+    });
+  }
+
+  // ---------- Gästeliste für Seval (Schlüssel einmal über den Link …/gaeste/#schluessel=…) ----------
+  const gaeste = $("[data-gaeste]");
+  if (gaeste && gaeste.dataset.api) {
+    const SCHL = "seval-gaeste";
+    const form = $("[data-schluessel-form]", gaeste);
+    const liste = $("[data-liste]", gaeste);
+    const status = $("[data-status]", gaeste);
+    const ausLink = new URLSearchParams(location.hash.slice(1)).get("schluessel");
+    if (ausLink) { try { localStorage.setItem(SCHL, ausLink); } catch (_) {} history.replaceState(null, "", location.pathname); }
+    const schluessel = () => { try { return localStorage.getItem(SCHL) || ""; } catch (_) { return ""; } };
+    let daten = [];
+    const zeit = (s) => new Date(s).toLocaleString("de-DE", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) + " Uhr";
+    const zeile = (z) => {
+      const li = document.createElement("li");
+      const teil = (kl, text) => { const s = document.createElement("span"); s.className = kl; s.textContent = text; li.append(s); };
+      teil("g-name", z.name);
+      teil("g-mehr", z.kommt ? (z.begleitung ? `+${z.begleitung}` : "allein") : "");
+      if (z.nachricht) teil("g-text", `„${z.nachricht}“`);
+      teil("g-zeit", zeit(z.geaendert));
+      return li;
+    };
+    const fuellen = (ul, reihe) => {
+      ul.replaceChildren(...(reihe.length ? reihe.map(zeile) : [Object.assign(document.createElement("li"), { className: "g-leer", textContent: "Noch niemand." })]));
+    };
+    const zeige = () => {
+      const ja = daten.filter((z) => z.kommt), nein = daten.filter((z) => !z.kommt);
+      $('[data-z="personen"]', gaeste).textContent = ja.reduce((s, z) => s + 1 + (z.begleitung || 0), 0);
+      $('[data-z="ja"]', gaeste).textContent = ja.length;
+      $('[data-z="nein"]', gaeste).textContent = nein.length;
+      fuellen($("[data-ja]", gaeste), ja);
+      fuellen($("[data-nein]", gaeste), nein);
+    };
+    const lade = async () => {
+      const k = schluessel();
+      if (!k) { form.hidden = false; liste.hidden = true; return; }
+      status.textContent = "Lädt …";
+      try {
+        const r = await fetch(gaeste.dataset.api, { headers: { "x-schluessel": k } });
+        if (r.status === 401) {
+          try { localStorage.removeItem(SCHL); } catch (_) {}
+          form.hidden = false; liste.hidden = true;
+          status.textContent = "Der Schlüssel stimmt nicht.";
+          return;
+        }
+        if (!r.ok) throw new Error(String(r.status));
+        daten = await r.json();
+        zeige();
+        form.hidden = true; liste.hidden = false;
+        status.textContent = `Stand: ${new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" })} Uhr`;
+      } catch (_) {
+        status.textContent = "Die Liste ließ sich gerade nicht laden. Bitte später noch einmal versuchen.";
+      }
+    };
+    form.addEventListener("submit", (e) => {
+      e.preventDefault();
+      try { localStorage.setItem(SCHL, form.elements.schluessel.value.trim()); } catch (_) {}
+      lade();
+    });
+    $("[data-neu]", gaeste).addEventListener("click", lade);
+    $("[data-csv]", gaeste).addEventListener("click", () => {
+      const feld = (x) => `"${String(x ?? "").replace(/"/g, '""')}"`;
+      const kopfzeile = ["Name", "Antwort", "Begleitung", "Personen", "Nachricht", "Zuletzt geändert"];
+      const zeilen = daten.map((z) => [z.name, z.kommt ? "kommt" : "kommt nicht", z.kommt ? z.begleitung : "", z.kommt ? 1 + z.begleitung : 0, z.nachricht, zeit(z.geaendert)]);
+      const csv = "﻿" + [kopfzeile, ...zeilen].map((r) => r.map(feld).join(";")).join("\r\n");
+      const a = Object.assign(document.createElement("a"), { href: URL.createObjectURL(new Blob([csv], { type: "text/csv" })), download: "vernissage-gaeste.csv" });
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    });
+    lade();
+  }
+
   // ---------- Werkseite: alle Bilder zum Wischen, Angaben wechseln mit ----------
   const seite = $("[data-werk]");
   if (!seite) return;
